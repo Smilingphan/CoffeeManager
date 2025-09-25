@@ -140,7 +140,8 @@ exports.Prisma.SessionScalarFieldEnum = {
 exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
-  name: 'name',
+  fullname: 'fullname',
+  username: 'username',
   password: 'password',
   role: 'role',
   createdAt: 'createdAt',
@@ -165,6 +166,7 @@ exports.Prisma.ForgotPasswordScalarFieldEnum = {
 
 exports.Prisma.CustomerScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   email: 'email',
   phone: 'phone',
@@ -176,6 +178,7 @@ exports.Prisma.CustomerScalarFieldEnum = {
 exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  imageUrl: 'imageUrl',
   description: 'description',
   price: 'price',
   createdAt: 'createdAt',
@@ -239,7 +242,8 @@ exports.Prisma.NullsOrder = {
 
 exports.Prisma.UserOrderByRelevanceFieldEnum = {
   email: 'email',
-  name: 'name',
+  fullname: 'fullname',
+  username: 'username',
   password: 'password',
   role: 'role'
 };
@@ -261,6 +265,7 @@ exports.Prisma.CustomerOrderByRelevanceFieldEnum = {
 
 exports.Prisma.ProductOrderByRelevanceFieldEnum = {
   name: 'name',
+  imageUrl: 'imageUrl',
   description: 'description'
 };
 

@@ -1,33 +1,12 @@
-const { Router } = require("express");
-const authController = require("../controllers/auth.controller");
-const { validateData } = require("../middlewares/validationMiddleware");
-const requireLogin = require("../middlewares/authMiddleware");
-const authSchema = require("../schemas/auth.schema");
-const permitRoles = require("../middlewares/roleMiddleware");
-const { Role } = require("../generated/prisma");
-const authRoute = Router();
+import express from "express";
+import authController from "../controllers/auth.controller.js";
+import authMiddleware from "../middlewares/auth.js";
 
-authRoute.post(
-  "/login",
-  validateData(authSchema.loginSchema),
-  authController.login
-);
+const router = express.Router();
 
-authRoute.post("/register", authController.register);
+router.post("/login", authController.login);
+router.post("/register", authController.register);
+router.get("/me", authMiddleware.verifyToken, authController.currentUser);
+router.post("/logout", authMiddleware.verifyToken, authController.logout);
 
-authRoute.get("/currentUser", requireLogin, authController.currentUser);
-authRoute.get("/logout", requireLogin, authController.logout);
-authRoute.post(
-  "/forgotPassword/createOtp",
-  validateData(authSchema.getForgotPasswordOtpSchema),
-  authController.createForgotPasswordOtp
-);
-authRoute.get(
-  "/forGotPassword/verifyToken",
-  authController.verifyForgotPasswordToken
-);
-authRoute.post(
-  "/forGotPassword/verifyOtp",
-  validateData(authSchema.verifyForgotPasswordSchema),
-  authController.resetForgotPassword
-);
+export default router;

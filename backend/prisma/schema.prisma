@@ -30,20 +30,22 @@ model Session {
   user User @relation(fields: [userId], references: [id])
 }
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  password  String
-  role      String   @default("USER")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             Int              @id @default(autoincrement())
+  email          String           @unique
+  fullname       String?
+  username       String           @unique
+  password       String
+  role           String           @default("USER")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
   orders         Order[]
   notifications  Notification[]
   sessions       Session[]
-  signatures      Signature[]
+  signatures     Signature[]
   forgotPasswords ForgotPassword[]
-
+  customer       Customer?
 }
+
 model Signature {
   id        Int      @id @default(autoincrement())
   userId    Int
@@ -69,6 +71,7 @@ enum Role {
 }
 model Customer {
   id        Int      @id @default(autoincrement())
+  userId    Int      @unique   // mỗi customer chỉ gắn với 1 user
   name      String
   email     String   @unique
   phone     String?
@@ -76,10 +79,14 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   orders    Order[]
+
+  user User @relation(fields: [userId], references: [id])
 }
+
 model Product {
   id          Int      @id @default(autoincrement())
   name        String
+  imageUrl    String?
   description String?
   price       Float
   createdAt   DateTime @default(now())

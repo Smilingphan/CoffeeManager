@@ -1,52 +1,91 @@
-require("dotenv").config();
+import express from "express";
+import { PrismaClient } from "./src/generated/prisma/index.js";
+import bcrypt from "bcryptjs";
 
-const express = require("express");
-const { json, urlencoded } = require("express");
-const cors = require("cors");
-
-const authRoute = require("./routes/auth.routes");
-const userRoute = require("./routes/user.router");
-const examRouter = require("./routes/exam.router");
-const signRoute = require("./routes/sign.router");
-const secretaryRoute = require("./routes/secretary.router");
-const checkPrismaHealth = require("./middlewares/prismaHealthMiddleware");
-const cookieParser = require("cookie-parser");
-
-require("./libs/prisma");
-
-const port = process.env.PORT || 5000;
+const prisma = new PrismaClient();
 const app = express();
-app.use(cookieParser());
-app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  })
-);
-app.use(json());
-app.use(
-  urlencoded({
-    extended: true,
-  })
-);
+const PORT = 5000;
 
-app.use("/", authRoute);
-app.use("/users", userRoute);
-app.use((err, req, res, next) => {
-  console.error("Global error handler:", err);
-  console.error("Error stack:", err.stack);
-  if (res.headersSent) {
-    return next(err);
-  }
-  if (err?.message) {
-    return res.status(400).json({
-      error: err.message,
+// Middleware parse body
+app.use(express.json()); // JSON
+app.use(express.urlencoded({ extended: true })); // form-urlencoded
+
+// ===== REGISTER =====
+app.post("/register", async (req, res) => {
+  try {
+    const { email, fullname, username, password, role } = req.body || {};
+
+    if (!email || !fullname || !username || !password) {
+      return res.status(400).json({ message: "Thiếu thông tin bắt buộc" });
+    }
+
+    // Kiểm tra email hoặc username đã tồn tại
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [{ email }, { username }],
+      },
     });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ message: "Email hoặc username đã tồn tại" });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Tạo user mới
+    const newUser = await prisma.user.create({
+      data: {
+        email,
+        fullname,
+        username,
+        password: hashedPassword,
+        role: role || "USER",
+      },
+    });
+
+    res.status(201).json({ message: "Đăng ký thành công", user: newUser });
+  } catch (error) {
+    console.error("Lỗi khi tạo user:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
   }
-  res.status(500).json({
-    error: "Lỗi hệ thống, vui lòng thử lại sau",
-  });
-  app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-  });
+});
+
+// ===== LOGIN =====
+app.post("/login", async (req, res) => {
+  try {
+    console.log("Request body:", req.body); // Debug
+
+    const { username, password } = req.body || {};
+
+    if (!username || !password) {
+      return res.status(400).json({ message: "Thiếu username hoặc password" });
+    }
+
+    const user = await prisma.user.findUnique({ where: { username } });
+
+    if (!user) {
+      return res
+        .status(401)
+        .json({ message: "Sai tên đăng nhập hoặc mật khẩu" });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res
+        .status(401)
+        .json({ message: "Sai tên đăng nhập hoặc mật khẩu" });
+    }
+
+    res.json({ message: "Đăng nhập thành công", user });
+  } catch (error) {
+    console.error("Lỗi khi đăng nhập:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
+  }
+});
+
+// ===== START SERVER =====
+app.listen(PORT, () => {
+  console.log(`Server đang chạy tại http://localhost:${PORT}`);
 });

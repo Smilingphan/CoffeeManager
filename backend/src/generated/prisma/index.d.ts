@@ -3910,7 +3910,8 @@ export namespace Prisma {
   export type UserMinAggregateOutputType = {
     id: number | null
     email: string | null
-    name: string | null
+    fullname: string | null
+    username: string | null
     password: string | null
     role: string | null
     createdAt: Date | null
@@ -3920,7 +3921,8 @@ export namespace Prisma {
   export type UserMaxAggregateOutputType = {
     id: number | null
     email: string | null
-    name: string | null
+    fullname: string | null
+    username: string | null
     password: string | null
     role: string | null
     createdAt: Date | null
@@ -3930,7 +3932,8 @@ export namespace Prisma {
   export type UserCountAggregateOutputType = {
     id: number
     email: number
-    name: number
+    fullname: number
+    username: number
     password: number
     role: number
     createdAt: number
@@ -3950,7 +3953,8 @@ export namespace Prisma {
   export type UserMinAggregateInputType = {
     id?: true
     email?: true
-    name?: true
+    fullname?: true
+    username?: true
     password?: true
     role?: true
     createdAt?: true
@@ -3960,7 +3964,8 @@ export namespace Prisma {
   export type UserMaxAggregateInputType = {
     id?: true
     email?: true
-    name?: true
+    fullname?: true
+    username?: true
     password?: true
     role?: true
     createdAt?: true
@@ -3970,7 +3975,8 @@ export namespace Prisma {
   export type UserCountAggregateInputType = {
     id?: true
     email?: true
-    name?: true
+    fullname?: true
+    username?: true
     password?: true
     role?: true
     createdAt?: true
@@ -4067,7 +4073,8 @@ export namespace Prisma {
   export type UserGroupByOutputType = {
     id: number
     email: string
-    name: string | null
+    fullname: string | null
+    username: string
     password: string
     role: string
     createdAt: Date
@@ -4096,7 +4103,8 @@ export namespace Prisma {
   export type UserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     email?: boolean
-    name?: boolean
+    fullname?: boolean
+    username?: boolean
     password?: boolean
     role?: boolean
     createdAt?: boolean
@@ -4106,6 +4114,7 @@ export namespace Prisma {
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     signatures?: boolean | User$signaturesArgs<ExtArgs>
     forgotPasswords?: boolean | User$forgotPasswordsArgs<ExtArgs>
+    customer?: boolean | User$customerArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -4114,20 +4123,22 @@ export namespace Prisma {
   export type UserSelectScalar = {
     id?: boolean
     email?: boolean
-    name?: boolean
+    fullname?: boolean
+    username?: boolean
     password?: boolean
     role?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "password" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "fullname" | "username" | "password" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orders?: boolean | User$ordersArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     signatures?: boolean | User$signaturesArgs<ExtArgs>
     forgotPasswords?: boolean | User$forgotPasswordsArgs<ExtArgs>
+    customer?: boolean | User$customerArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -4139,11 +4150,13 @@ export namespace Prisma {
       sessions: Prisma.$SessionPayload<ExtArgs>[]
       signatures: Prisma.$SignaturePayload<ExtArgs>[]
       forgotPasswords: Prisma.$ForgotPasswordPayload<ExtArgs>[]
+      customer: Prisma.$CustomerPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       email: string
-      name: string | null
+      fullname: string | null
+      username: string
       password: string
       role: string
       createdAt: Date
@@ -4493,6 +4506,7 @@ export namespace Prisma {
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     signatures<T extends User$signaturesArgs<ExtArgs> = {}>(args?: Subset<T, User$signaturesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     forgotPasswords<T extends User$forgotPasswordsArgs<ExtArgs> = {}>(args?: Subset<T, User$forgotPasswordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ForgotPasswordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    customer<T extends User$customerArgs<ExtArgs> = {}>(args?: Subset<T, User$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4524,7 +4538,8 @@ export namespace Prisma {
   interface UserFieldRefs {
     readonly id: FieldRef<"User", 'Int'>
     readonly email: FieldRef<"User", 'String'>
-    readonly name: FieldRef<"User", 'String'>
+    readonly fullname: FieldRef<"User", 'String'>
+    readonly username: FieldRef<"User", 'String'>
     readonly password: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
@@ -4989,6 +5004,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ForgotPasswordScalarFieldEnum | ForgotPasswordScalarFieldEnum[]
+  }
+
+  /**
+   * User.customer
+   */
+  export type User$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Customer
+     */
+    omit?: CustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
   }
 
   /**
@@ -6958,14 +6992,17 @@ export namespace Prisma {
 
   export type CustomerAvgAggregateOutputType = {
     id: number | null
+    userId: number | null
   }
 
   export type CustomerSumAggregateOutputType = {
     id: number | null
+    userId: number | null
   }
 
   export type CustomerMinAggregateOutputType = {
     id: number | null
+    userId: number | null
     name: string | null
     email: string | null
     phone: string | null
@@ -6976,6 +7013,7 @@ export namespace Prisma {
 
   export type CustomerMaxAggregateOutputType = {
     id: number | null
+    userId: number | null
     name: string | null
     email: string | null
     phone: string | null
@@ -6986,6 +7024,7 @@ export namespace Prisma {
 
   export type CustomerCountAggregateOutputType = {
     id: number
+    userId: number
     name: number
     email: number
     phone: number
@@ -6998,14 +7037,17 @@ export namespace Prisma {
 
   export type CustomerAvgAggregateInputType = {
     id?: true
+    userId?: true
   }
 
   export type CustomerSumAggregateInputType = {
     id?: true
+    userId?: true
   }
 
   export type CustomerMinAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     email?: true
     phone?: true
@@ -7016,6 +7058,7 @@ export namespace Prisma {
 
   export type CustomerMaxAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     email?: true
     phone?: true
@@ -7026,6 +7069,7 @@ export namespace Prisma {
 
   export type CustomerCountAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     email?: true
     phone?: true
@@ -7123,6 +7167,7 @@ export namespace Prisma {
 
   export type CustomerGroupByOutputType = {
     id: number
+    userId: number
     name: string
     email: string
     phone: string | null
@@ -7152,6 +7197,7 @@ export namespace Prisma {
 
   export type CustomerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    userId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
@@ -7159,6 +7205,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     orders?: boolean | Customer$ordersArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -7166,6 +7213,7 @@ export namespace Prisma {
 
   export type CustomerSelectScalar = {
     id?: boolean
+    userId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
@@ -7174,9 +7222,10 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "phone" | "address" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
+  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "email" | "phone" | "address" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
   export type CustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orders?: boolean | Customer$ordersArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -7184,9 +7233,11 @@ export namespace Prisma {
     name: "Customer"
     objects: {
       orders: Prisma.$OrderPayload<ExtArgs>[]
+      user: Prisma.$UserPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
+      userId: number
       name: string
       email: string
       phone: string | null
@@ -7534,6 +7585,7 @@ export namespace Prisma {
   export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     orders<T extends Customer$ordersArgs<ExtArgs> = {}>(args?: Subset<T, Customer$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7564,6 +7616,7 @@ export namespace Prisma {
    */
   interface CustomerFieldRefs {
     readonly id: FieldRef<"Customer", 'Int'>
+    readonly userId: FieldRef<"Customer", 'Int'>
     readonly name: FieldRef<"Customer", 'String'>
     readonly email: FieldRef<"Customer", 'String'>
     readonly phone: FieldRef<"Customer", 'String'>
@@ -7980,6 +8033,7 @@ export namespace Prisma {
   export type ProductMinAggregateOutputType = {
     id: number | null
     name: string | null
+    imageUrl: string | null
     description: string | null
     price: number | null
     createdAt: Date | null
@@ -7989,6 +8043,7 @@ export namespace Prisma {
   export type ProductMaxAggregateOutputType = {
     id: number | null
     name: string | null
+    imageUrl: string | null
     description: string | null
     price: number | null
     createdAt: Date | null
@@ -7998,6 +8053,7 @@ export namespace Prisma {
   export type ProductCountAggregateOutputType = {
     id: number
     name: number
+    imageUrl: number
     description: number
     price: number
     createdAt: number
@@ -8019,6 +8075,7 @@ export namespace Prisma {
   export type ProductMinAggregateInputType = {
     id?: true
     name?: true
+    imageUrl?: true
     description?: true
     price?: true
     createdAt?: true
@@ -8028,6 +8085,7 @@ export namespace Prisma {
   export type ProductMaxAggregateInputType = {
     id?: true
     name?: true
+    imageUrl?: true
     description?: true
     price?: true
     createdAt?: true
@@ -8037,6 +8095,7 @@ export namespace Prisma {
   export type ProductCountAggregateInputType = {
     id?: true
     name?: true
+    imageUrl?: true
     description?: true
     price?: true
     createdAt?: true
@@ -8133,6 +8192,7 @@ export namespace Prisma {
   export type ProductGroupByOutputType = {
     id: number
     name: string
+    imageUrl: string | null
     description: string | null
     price: number
     createdAt: Date
@@ -8161,6 +8221,7 @@ export namespace Prisma {
   export type ProductSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    imageUrl?: boolean
     description?: boolean
     price?: boolean
     createdAt?: boolean
@@ -8175,13 +8236,14 @@ export namespace Prisma {
   export type ProductSelectScalar = {
     id?: boolean
     name?: boolean
+    imageUrl?: boolean
     description?: boolean
     price?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "price" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "imageUrl" | "description" | "price" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orderItems?: boolean | Product$orderItemsArgs<ExtArgs>
     categories?: boolean | Product$categoriesArgs<ExtArgs>
@@ -8197,6 +8259,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: number
       name: string
+      imageUrl: string | null
       description: string | null
       price: number
       createdAt: Date
@@ -8574,6 +8637,7 @@ export namespace Prisma {
   interface ProductFieldRefs {
     readonly id: FieldRef<"Product", 'Int'>
     readonly name: FieldRef<"Product", 'String'>
+    readonly imageUrl: FieldRef<"Product", 'String'>
     readonly description: FieldRef<"Product", 'String'>
     readonly price: FieldRef<"Product", 'Float'>
     readonly createdAt: FieldRef<"Product", 'DateTime'>
@@ -13057,7 +13121,8 @@ export namespace Prisma {
   export const UserScalarFieldEnum: {
     id: 'id',
     email: 'email',
-    name: 'name',
+    fullname: 'fullname',
+    username: 'username',
     password: 'password',
     role: 'role',
     createdAt: 'createdAt',
@@ -13091,6 +13156,7 @@ export namespace Prisma {
 
   export const CustomerScalarFieldEnum: {
     id: 'id',
+    userId: 'userId',
     name: 'name',
     email: 'email',
     phone: 'phone',
@@ -13105,6 +13171,7 @@ export namespace Prisma {
   export const ProductScalarFieldEnum: {
     id: 'id',
     name: 'name',
+    imageUrl: 'imageUrl',
     description: 'description',
     price: 'price',
     createdAt: 'createdAt',
@@ -13195,7 +13262,8 @@ export namespace Prisma {
 
   export const UserOrderByRelevanceFieldEnum: {
     email: 'email',
-    name: 'name',
+    fullname: 'fullname',
+    username: 'username',
     password: 'password',
     role: 'role'
   };
@@ -13229,6 +13297,7 @@ export namespace Prisma {
 
   export const ProductOrderByRelevanceFieldEnum: {
     name: 'name',
+    imageUrl: 'imageUrl',
     description: 'description'
   };
 
@@ -13433,7 +13502,8 @@ export namespace Prisma {
     NOT?: UserWhereInput | UserWhereInput[]
     id?: IntFilter<"User"> | number
     email?: StringFilter<"User"> | string
-    name?: StringNullableFilter<"User"> | string | null
+    fullname?: StringNullableFilter<"User"> | string | null
+    username?: StringFilter<"User"> | string
     password?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -13443,12 +13513,14 @@ export namespace Prisma {
     sessions?: SessionListRelationFilter
     signatures?: SignatureListRelationFilter
     forgotPasswords?: ForgotPasswordListRelationFilter
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
   }
 
   export type UserOrderByWithRelationInput = {
     id?: SortOrder
     email?: SortOrder
-    name?: SortOrderInput | SortOrder
+    fullname?: SortOrderInput | SortOrder
+    username?: SortOrder
     password?: SortOrder
     role?: SortOrder
     createdAt?: SortOrder
@@ -13458,16 +13530,18 @@ export namespace Prisma {
     sessions?: SessionOrderByRelationAggregateInput
     signatures?: SignatureOrderByRelationAggregateInput
     forgotPasswords?: ForgotPasswordOrderByRelationAggregateInput
+    customer?: CustomerOrderByWithRelationInput
     _relevance?: UserOrderByRelevanceInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     email?: string
+    username?: string
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
-    name?: StringNullableFilter<"User"> | string | null
+    fullname?: StringNullableFilter<"User"> | string | null
     password?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -13477,12 +13551,14 @@ export namespace Prisma {
     sessions?: SessionListRelationFilter
     signatures?: SignatureListRelationFilter
     forgotPasswords?: ForgotPasswordListRelationFilter
-  }, "id" | "email">
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
+  }, "id" | "email" | "username">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
     email?: SortOrder
-    name?: SortOrderInput | SortOrder
+    fullname?: SortOrderInput | SortOrder
+    username?: SortOrder
     password?: SortOrder
     role?: SortOrder
     createdAt?: SortOrder
@@ -13500,7 +13576,8 @@ export namespace Prisma {
     NOT?: UserScalarWhereWithAggregatesInput | UserScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"User"> | number
     email?: StringWithAggregatesFilter<"User"> | string
-    name?: StringNullableWithAggregatesFilter<"User"> | string | null
+    fullname?: StringNullableWithAggregatesFilter<"User"> | string | null
+    username?: StringWithAggregatesFilter<"User"> | string
     password?: StringWithAggregatesFilter<"User"> | string
     role?: StringWithAggregatesFilter<"User"> | string
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -13628,6 +13705,7 @@ export namespace Prisma {
     OR?: CustomerWhereInput[]
     NOT?: CustomerWhereInput | CustomerWhereInput[]
     id?: IntFilter<"Customer"> | number
+    userId?: IntFilter<"Customer"> | number
     name?: StringFilter<"Customer"> | string
     email?: StringFilter<"Customer"> | string
     phone?: StringNullableFilter<"Customer"> | string | null
@@ -13635,10 +13713,12 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Customer"> | Date | string
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     orders?: OrderListRelationFilter
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
   export type CustomerOrderByWithRelationInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
@@ -13646,11 +13726,13 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     orders?: OrderOrderByRelationAggregateInput
+    user?: UserOrderByWithRelationInput
     _relevance?: CustomerOrderByRelevanceInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
     id?: number
+    userId?: number
     email?: string
     AND?: CustomerWhereInput | CustomerWhereInput[]
     OR?: CustomerWhereInput[]
@@ -13661,10 +13743,12 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Customer"> | Date | string
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     orders?: OrderListRelationFilter
-  }, "id" | "email">
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId" | "email">
 
   export type CustomerOrderByWithAggregationInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
@@ -13683,6 +13767,7 @@ export namespace Prisma {
     OR?: CustomerScalarWhereWithAggregatesInput[]
     NOT?: CustomerScalarWhereWithAggregatesInput | CustomerScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Customer"> | number
+    userId?: IntWithAggregatesFilter<"Customer"> | number
     name?: StringWithAggregatesFilter<"Customer"> | string
     email?: StringWithAggregatesFilter<"Customer"> | string
     phone?: StringNullableWithAggregatesFilter<"Customer"> | string | null
@@ -13697,6 +13782,7 @@ export namespace Prisma {
     NOT?: ProductWhereInput | ProductWhereInput[]
     id?: IntFilter<"Product"> | number
     name?: StringFilter<"Product"> | string
+    imageUrl?: StringNullableFilter<"Product"> | string | null
     description?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
     createdAt?: DateTimeFilter<"Product"> | Date | string
@@ -13708,6 +13794,7 @@ export namespace Prisma {
   export type ProductOrderByWithRelationInput = {
     id?: SortOrder
     name?: SortOrder
+    imageUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     price?: SortOrder
     createdAt?: SortOrder
@@ -13723,6 +13810,7 @@ export namespace Prisma {
     OR?: ProductWhereInput[]
     NOT?: ProductWhereInput | ProductWhereInput[]
     name?: StringFilter<"Product"> | string
+    imageUrl?: StringNullableFilter<"Product"> | string | null
     description?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
     createdAt?: DateTimeFilter<"Product"> | Date | string
@@ -13734,6 +13822,7 @@ export namespace Prisma {
   export type ProductOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
+    imageUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     price?: SortOrder
     createdAt?: SortOrder
@@ -13751,6 +13840,7 @@ export namespace Prisma {
     NOT?: ProductScalarWhereWithAggregatesInput | ProductScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Product"> | number
     name?: StringWithAggregatesFilter<"Product"> | string
+    imageUrl?: StringNullableWithAggregatesFilter<"Product"> | string | null
     description?: StringNullableWithAggregatesFilter<"Product"> | string | null
     price?: FloatWithAggregatesFilter<"Product"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -14137,7 +14227,8 @@ export namespace Prisma {
 
   export type UserCreateInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -14147,12 +14238,14 @@ export namespace Prisma {
     sessions?: SessionCreateNestedManyWithoutUserInput
     signatures?: SignatureCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -14162,11 +14255,13 @@ export namespace Prisma {
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserUpdateInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14176,12 +14271,14 @@ export namespace Prisma {
     sessions?: SessionUpdateManyWithoutUserNestedInput
     signatures?: SignatureUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14191,12 +14288,14 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -14205,7 +14304,8 @@ export namespace Prisma {
 
   export type UserUpdateManyMutationInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14215,7 +14315,8 @@ export namespace Prisma {
   export type UserUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14334,10 +14435,12 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutCustomerInput
+    user: UserCreateNestedOneWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
     id?: number
+    userId: number
     name: string
     email: string
     phone?: string | null
@@ -14355,10 +14458,12 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutCustomerNestedInput
+    user?: UserUpdateOneRequiredWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -14370,6 +14475,7 @@ export namespace Prisma {
 
   export type CustomerCreateManyInput = {
     id?: number
+    userId: number
     name: string
     email: string
     phone?: string | null
@@ -14389,6 +14495,7 @@ export namespace Prisma {
 
   export type CustomerUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -14399,6 +14506,7 @@ export namespace Prisma {
 
   export type ProductCreateInput = {
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -14410,6 +14518,7 @@ export namespace Prisma {
   export type ProductUncheckedCreateInput = {
     id?: number
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -14420,6 +14529,7 @@ export namespace Prisma {
 
   export type ProductUpdateInput = {
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14431,6 +14541,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14442,6 +14553,7 @@ export namespace Prisma {
   export type ProductCreateManyInput = {
     id?: number
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -14450,6 +14562,7 @@ export namespace Prisma {
 
   export type ProductUpdateManyMutationInput = {
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14459,6 +14572,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14945,6 +15059,11 @@ export namespace Prisma {
     none?: ForgotPasswordWhereInput
   }
 
+  export type CustomerNullableScalarRelationFilter = {
+    is?: CustomerWhereInput | null
+    isNot?: CustomerWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -14979,7 +15098,8 @@ export namespace Prisma {
   export type UserCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
-    name?: SortOrder
+    fullname?: SortOrder
+    username?: SortOrder
     password?: SortOrder
     role?: SortOrder
     createdAt?: SortOrder
@@ -14993,7 +15113,8 @@ export namespace Prisma {
   export type UserMaxOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
-    name?: SortOrder
+    fullname?: SortOrder
+    username?: SortOrder
     password?: SortOrder
     role?: SortOrder
     createdAt?: SortOrder
@@ -15003,7 +15124,8 @@ export namespace Prisma {
   export type UserMinOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
-    name?: SortOrder
+    fullname?: SortOrder
+    username?: SortOrder
     password?: SortOrder
     role?: SortOrder
     createdAt?: SortOrder
@@ -15120,6 +15242,7 @@ export namespace Prisma {
 
   export type CustomerCountOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
@@ -15130,10 +15253,12 @@ export namespace Prisma {
 
   export type CustomerAvgOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
   }
 
   export type CustomerMaxOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
@@ -15144,6 +15269,7 @@ export namespace Prisma {
 
   export type CustomerMinOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
@@ -15154,6 +15280,7 @@ export namespace Prisma {
 
   export type CustomerSumOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -15196,6 +15323,7 @@ export namespace Prisma {
   export type ProductCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    imageUrl?: SortOrder
     description?: SortOrder
     price?: SortOrder
     createdAt?: SortOrder
@@ -15210,6 +15338,7 @@ export namespace Prisma {
   export type ProductMaxOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    imageUrl?: SortOrder
     description?: SortOrder
     price?: SortOrder
     createdAt?: SortOrder
@@ -15219,6 +15348,7 @@ export namespace Prisma {
   export type ProductMinOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    imageUrl?: SortOrder
     description?: SortOrder
     price?: SortOrder
     createdAt?: SortOrder
@@ -15276,11 +15406,6 @@ export namespace Prisma {
     in?: $Enums.PaymentStatus[]
     notIn?: $Enums.PaymentStatus[]
     not?: NestedEnumPaymentStatusFilter<$PrismaModel> | $Enums.PaymentStatus
-  }
-
-  export type CustomerNullableScalarRelationFilter = {
-    is?: CustomerWhereInput | null
-    isNot?: CustomerWhereInput | null
   }
 
   export type OrderCountOrderByAggregateInput = {
@@ -15599,6 +15724,12 @@ export namespace Prisma {
     connect?: ForgotPasswordWhereUniqueInput | ForgotPasswordWhereUniqueInput[]
   }
 
+  export type CustomerCreateNestedOneWithoutUserInput = {
+    create?: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutUserInput
+    connect?: CustomerWhereUniqueInput
+  }
+
   export type OrderUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<OrderCreateWithoutUserInput, OrderUncheckedCreateWithoutUserInput> | OrderCreateWithoutUserInput[] | OrderUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrderCreateOrConnectWithoutUserInput | OrderCreateOrConnectWithoutUserInput[]
@@ -15632,6 +15763,12 @@ export namespace Prisma {
     connectOrCreate?: ForgotPasswordCreateOrConnectWithoutUserInput | ForgotPasswordCreateOrConnectWithoutUserInput[]
     createMany?: ForgotPasswordCreateManyUserInputEnvelope
     connect?: ForgotPasswordWhereUniqueInput | ForgotPasswordWhereUniqueInput[]
+  }
+
+  export type CustomerUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutUserInput
+    connect?: CustomerWhereUniqueInput
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -15708,6 +15845,16 @@ export namespace Prisma {
     deleteMany?: ForgotPasswordScalarWhereInput | ForgotPasswordScalarWhereInput[]
   }
 
+  export type CustomerUpdateOneWithoutUserNestedInput = {
+    create?: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutUserInput
+    upsert?: CustomerUpsertWithoutUserInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutUserInput, CustomerUpdateWithoutUserInput>, CustomerUncheckedUpdateWithoutUserInput>
+  }
+
   export type OrderUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrderCreateWithoutUserInput, OrderUncheckedCreateWithoutUserInput> | OrderCreateWithoutUserInput[] | OrderUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrderCreateOrConnectWithoutUserInput | OrderCreateOrConnectWithoutUserInput[]
@@ -15778,6 +15925,16 @@ export namespace Prisma {
     deleteMany?: ForgotPasswordScalarWhereInput | ForgotPasswordScalarWhereInput[]
   }
 
+  export type CustomerUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutUserInput
+    upsert?: CustomerUpsertWithoutUserInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutUserInput, CustomerUpdateWithoutUserInput>, CustomerUncheckedUpdateWithoutUserInput>
+  }
+
   export type UserCreateNestedOneWithoutSignaturesInput = {
     create?: XOR<UserCreateWithoutSignaturesInput, UserUncheckedCreateWithoutSignaturesInput>
     connectOrCreate?: UserCreateOrConnectWithoutSignaturesInput
@@ -15813,6 +15970,12 @@ export namespace Prisma {
     connect?: OrderWhereUniqueInput | OrderWhereUniqueInput[]
   }
 
+  export type UserCreateNestedOneWithoutCustomerInput = {
+    create?: XOR<UserCreateWithoutCustomerInput, UserUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCustomerInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type OrderUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<OrderCreateWithoutCustomerInput, OrderUncheckedCreateWithoutCustomerInput> | OrderCreateWithoutCustomerInput[] | OrderUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: OrderCreateOrConnectWithoutCustomerInput | OrderCreateOrConnectWithoutCustomerInput[]
@@ -15832,6 +15995,14 @@ export namespace Prisma {
     update?: OrderUpdateWithWhereUniqueWithoutCustomerInput | OrderUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: OrderUpdateManyWithWhereWithoutCustomerInput | OrderUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: OrderScalarWhereInput | OrderScalarWhereInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutCustomerNestedInput = {
+    create?: XOR<UserCreateWithoutCustomerInput, UserUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCustomerInput
+    upsert?: UserUpsertWithoutCustomerInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCustomerInput, UserUpdateWithoutCustomerInput>, UserUncheckedUpdateWithoutCustomerInput>
   }
 
   export type OrderUncheckedUpdateManyWithoutCustomerNestedInput = {
@@ -16379,7 +16550,8 @@ export namespace Prisma {
 
   export type UserCreateWithoutNotificationsInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16388,12 +16560,14 @@ export namespace Prisma {
     sessions?: SessionCreateNestedManyWithoutUserInput
     signatures?: SignatureCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16402,6 +16576,7 @@ export namespace Prisma {
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -16422,7 +16597,8 @@ export namespace Prisma {
 
   export type UserUpdateWithoutNotificationsInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16431,12 +16607,14 @@ export namespace Prisma {
     sessions?: SessionUpdateManyWithoutUserNestedInput
     signatures?: SignatureUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16445,11 +16623,13 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSessionsInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16458,12 +16638,14 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     signatures?: SignatureCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16472,6 +16654,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -16492,7 +16675,8 @@ export namespace Prisma {
 
   export type UserUpdateWithoutSessionsInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16501,12 +16685,14 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     signatures?: SignatureUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16515,6 +16701,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrderCreateWithoutUserInput = {
@@ -16642,6 +16829,32 @@ export namespace Prisma {
   export type ForgotPasswordCreateManyUserInputEnvelope = {
     data: ForgotPasswordCreateManyUserInput | ForgotPasswordCreateManyUserInput[]
     skipDuplicates?: boolean
+  }
+
+  export type CustomerCreateWithoutUserInput = {
+    name: string
+    email: string
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    orders?: OrderCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutUserInput = {
+    id?: number
+    name: string
+    email: string
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    orders?: OrderUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutUserInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
   }
 
   export type OrderUpsertWithWhereUniqueWithoutUserInput = {
@@ -16784,9 +16997,42 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ForgotPassword"> | Date | string
   }
 
+  export type CustomerUpsertWithoutUserInput = {
+    update: XOR<CustomerUpdateWithoutUserInput, CustomerUncheckedUpdateWithoutUserInput>
+    create: XOR<CustomerCreateWithoutUserInput, CustomerUncheckedCreateWithoutUserInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutUserInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutUserInput, CustomerUncheckedUpdateWithoutUserInput>
+  }
+
+  export type CustomerUpdateWithoutUserInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders?: OrderUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders?: OrderUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
   export type UserCreateWithoutSignaturesInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16795,12 +17041,14 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSignaturesInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16809,6 +17057,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSignaturesInput = {
@@ -16829,7 +17078,8 @@ export namespace Prisma {
 
   export type UserUpdateWithoutSignaturesInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16838,12 +17088,14 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSignaturesInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16852,11 +17104,13 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutForgotPasswordsInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16865,12 +17119,14 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     signatures?: SignatureCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutForgotPasswordsInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -16879,6 +17135,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutForgotPasswordsInput = {
@@ -16899,7 +17156,8 @@ export namespace Prisma {
 
   export type UserUpdateWithoutForgotPasswordsInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16908,12 +17166,14 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     signatures?: SignatureUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutForgotPasswordsInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16922,6 +17182,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrderCreateWithoutCustomerInput = {
@@ -16957,6 +17218,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserCreateWithoutCustomerInput = {
+    email: string
+    fullname?: string | null
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    orders?: OrderCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    signatures?: SignatureCreateNestedManyWithoutUserInput
+    forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    email: string
+    fullname?: string | null
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    orders?: OrderUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
+    forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutCustomerInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCustomerInput, UserUncheckedCreateWithoutCustomerInput>
+  }
+
   export type OrderUpsertWithWhereUniqueWithoutCustomerInput = {
     where: OrderWhereUniqueInput
     update: XOR<OrderUpdateWithoutCustomerInput, OrderUncheckedUpdateWithoutCustomerInput>
@@ -16971,6 +17268,48 @@ export namespace Prisma {
   export type OrderUpdateManyWithWhereWithoutCustomerInput = {
     where: OrderScalarWhereInput
     data: XOR<OrderUpdateManyMutationInput, OrderUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type UserUpsertWithoutCustomerInput = {
+    update: XOR<UserUpdateWithoutCustomerInput, UserUncheckedUpdateWithoutCustomerInput>
+    create: XOR<UserCreateWithoutCustomerInput, UserUncheckedCreateWithoutCustomerInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCustomerInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCustomerInput, UserUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type UserUpdateWithoutCustomerInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders?: OrderUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    signatures?: SignatureUpdateManyWithoutUserNestedInput
+    forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    email?: StringFieldUpdateOperationsInput | string
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders?: OrderUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
+    forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrderItemCreateWithoutProductInput = {
@@ -17081,7 +17420,8 @@ export namespace Prisma {
 
   export type UserCreateWithoutOrdersInput = {
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -17090,12 +17430,14 @@ export namespace Prisma {
     sessions?: SessionCreateNestedManyWithoutUserInput
     signatures?: SignatureCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordCreateNestedManyWithoutUserInput
+    customer?: CustomerCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrdersInput = {
     id?: number
     email: string
-    name?: string | null
+    fullname?: string | null
+    username: string
     password: string
     role?: string
     createdAt?: Date | string
@@ -17104,6 +17446,7 @@ export namespace Prisma {
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     signatures?: SignatureUncheckedCreateNestedManyWithoutUserInput
     forgotPasswords?: ForgotPasswordUncheckedCreateNestedManyWithoutUserInput
+    customer?: CustomerUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrdersInput = {
@@ -17118,10 +17461,12 @@ export namespace Prisma {
     address?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOrdersInput = {
     id?: number
+    userId: number
     name: string
     email: string
     phone?: string | null
@@ -17175,7 +17520,8 @@ export namespace Prisma {
 
   export type UserUpdateWithoutOrdersInput = {
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17184,12 +17530,14 @@ export namespace Prisma {
     sessions?: SessionUpdateManyWithoutUserNestedInput
     signatures?: SignatureUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUpdateManyWithoutUserNestedInput
+    customer?: CustomerUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrdersInput = {
     id?: IntFieldUpdateOperationsInput | number
     email?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
+    fullname?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17198,6 +17546,7 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     signatures?: SignatureUncheckedUpdateManyWithoutUserNestedInput
     forgotPasswords?: ForgotPasswordUncheckedUpdateManyWithoutUserNestedInput
+    customer?: CustomerUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type CustomerUpsertWithoutOrdersInput = {
@@ -17218,10 +17567,12 @@ export namespace Prisma {
     address?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOrdersInput = {
     id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17276,6 +17627,7 @@ export namespace Prisma {
 
   export type ProductCreateWithoutOrderItemsInput = {
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -17286,6 +17638,7 @@ export namespace Prisma {
   export type ProductUncheckedCreateWithoutOrderItemsInput = {
     id?: number
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -17345,6 +17698,7 @@ export namespace Prisma {
 
   export type ProductUpdateWithoutOrderItemsInput = {
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17355,6 +17709,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateWithoutOrderItemsInput = {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17403,6 +17758,7 @@ export namespace Prisma {
 
   export type ProductCreateWithoutCategoriesInput = {
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -17413,6 +17769,7 @@ export namespace Prisma {
   export type ProductUncheckedCreateWithoutCategoriesInput = {
     id?: number
     name: string
+    imageUrl?: string | null
     description?: string | null
     price: number
     createdAt?: Date | string
@@ -17456,6 +17813,7 @@ export namespace Prisma {
 
   export type ProductUpdateWithoutCategoriesInput = {
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17466,6 +17824,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateWithoutCategoriesInput = {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

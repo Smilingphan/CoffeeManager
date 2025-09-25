@@ -4,9 +4,11 @@ const notificationService = require("../services/notification.service");
 const userService = require("../services/user.service");
 
 const userController = {
+  // Chỉnh sửa thông tin profile cá nhân
   editProfile: async (req, res, next) => {
     try {
-      const { username, fullName } = req.body;
+      const { username, fullname } = req.body; // đổi lại fullname cho khớp Prisma
+
       if (username && req.user.username !== username) {
         const usernameExist = await userService.findByUsername(username);
         if (usernameExist) {
@@ -15,90 +17,99 @@ const userController = {
       }
 
       const user = await userService.updateUserProfile(req.user.id, {
-        fullName,
+        fullname,
         username,
       });
+
       return res.status(200).json({
-        data: {
-          user,
-        },
+        success: true,
+        data: { user },
         message: "Đã cập nhật thông tin người dùng thành công",
       });
     } catch (error) {
       next(error);
     }
   },
+
+  // Chỉnh sửa thông tin user (admin mới dùng)
   editUser: async (req, res, next) => {
     try {
       const userId = Number(req.params.id);
-      const { role, department, email } = req.body;
+      const { role, email } = req.body;
+
       const user = await userService.findById(userId);
-      if (!user) {
-        throw new Error("Người dùng không tồn tại");
+      if (!user) throw new Error("Người dùng không tồn tại");
+
+      // Chỉ cho phép đổi role trong phạm vi enum (ADMIN, USER, MANAGER)
+      if (role && !Object.values(Role).includes(role)) {
+        throw new Error("Vai trò không hợp lệ");
       }
-      if (
-        role &&
-        user.role === Role.BAN_GIAM_HIEU &&
-        role !== Role.BAN_GIAM_HIEU
-      ) {
-        throw new Error("Không thể cập nhật vai trò cho người dùng này");
-      }
-      await userService.updateUser(userId, {
-        department,
-        email,
-        role,
-      });
+
+      await userService.updateUser(userId, { email, role });
+
       return res.status(200).json({
+        success: true,
         message: "Đã cập nhật thông tin cho người dùng thành công",
       });
     } catch (error) {
       next(error);
     }
   },
+
+  // Đổi mật khẩu
   resetPassword: async (req, res, next) => {
     try {
-      const { newPassword, password } = req.body;
+      const { password, newPassword } = req.body;
 
       const user = await userService.findByIdWithPassword(req.user.id);
-      if (!user) {
-        throw new Error("Người dùng không tồn tại");
-      }
+      if (!user) throw new Error("Người dùng không tồn tại");
+
       const isMatch = await authService.matchPassword(password, user.password);
-      if (!isMatch) {
-        throw new Error("Mật khẩu củ không chính xác");
-      }
+      if (!isMatch) throw new Error("Mật khẩu cũ không chính xác");
 
       const passwordHash = await authService.hashPassword(newPassword);
 
       await userService.updateNewPassword(req.user.id, passwordHash);
-
       await authService.expiredAllSession(user.id);
 
-      //TODO: Thông báo email khi người dùng đổi mật khẩu thành công
-      notificationService.notifyChangePassword(user.id);
+      // Gửi thông báo email
+      await notificationService.notifyChangePassword(user.id);
 
       return res.status(200).json({
+        success: true,
         message: "Đã đổi mật khẩu thành công. Vui lòng đăng nhập lại",
       });
     } catch (error) {
       next(error);
     }
   },
+
+  // Lấy danh sách user phân trang
+  getUsersPagination: async (req, res, next) => {
+    try {
+      const { query, group } = req.query;
+      const page = Number(req.query.page) || 1;
+
+      let result;
+      if (group) {
+        result = await userService.getUsersByRoleGroup(group, { page });
+        return res.status(200).json({
+          success: true,
+          users: result.users,
+          totalPage: result.totalPage,
+        });
+      }
+
+      result = await userService.getUsers({ page, query });
+      return res.status(200).json({
+        success: true,
+        users: result.data,
+        totalPage: result.totalPage,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };
-getUsersPagination: async (req, res, next) => {
-  try {
-    const { query } = req.query;
-    const page = Number(req.query.page) || 1;
-    const { data, totalPage } = await userService.getUsers({
-      page,
-      query,
-    });
-    return res.status(200).json({
-      data,
-      totalPage,
-    });
-  } catch (error) {
-    next(error);
-  }
-},
-  (module.exports = userController);
+
+module.exports = userController;
