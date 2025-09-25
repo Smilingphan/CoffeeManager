@@ -1,17 +1,50 @@
 "use client";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { FaGoogle, FaFacebook } from "react-icons/fa";
 import Link from "next/link";
-import React from "react";
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState(""); // email hoặc username
   const [password, setPassword] = useState("");
+  const router = useRouter();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Email:", email, "Password:", password);
-    // Gọi API đăng nhập tại đây
+    try {
+      const res = await fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: identifier, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Đăng nhập thất bại");
+        return;
+      }
+
+      const { user } = data;
+
+      // lưu thông tin user
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Điều hướng theo role
+      // Điều hướng theo role
+      if (user.role === "USER") {
+        router.push("/home");
+      } else if (user.role === "ADMIN" || user.role === "MANAGER") {
+        router.push("/homeManage"); // hoặc "/homeManage" tuỳ bạn
+      } else {
+        router.push("/home");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Lỗi kết nối server");
+    }
   };
 
   return (
@@ -25,12 +58,12 @@ export default function LoginForm() {
           Đăng nhập
         </h2>
 
-        {/* Input Email */}
+        {/* Input Identifier (email hoặc username) */}
         <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          type="text"
+          placeholder="Email hoặc Username"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
           className="border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#8B4513] placeholder-gray-500 text-gray-900"
           required
         />
@@ -71,11 +104,17 @@ export default function LoginForm() {
 
         {/* Nút Google + Facebook */}
         <div className="flex gap-4">
-          <button className="flex-1 flex items-center justify-center gap-2 border border-[#A0522D] text-[#A0522D] font-medium rounded-xl py-2 hover:bg-[#A0522D] hover:text-white transition">
+          <button
+            type="button"
+            className="flex-1 flex items-center justify-center gap-2 border border-[#A0522D] text-[#A0522D] font-medium rounded-xl py-2 hover:bg-[#A0522D] hover:text-white transition"
+          >
             <FaGoogle /> Google
           </button>
 
-          <button className="flex-1 flex items-center justify-center gap-2 border border-[#1877F2] text-[#1877F2] font-medium rounded-xl py-2 hover:bg-[#1877F2] hover:text-white transition">
+          <button
+            type="button"
+            className="flex-1 flex items-center justify-center gap-2 border border-[#1877F2] text-[#1877F2] font-medium rounded-xl py-2 hover:bg-[#1877F2] hover:text-white transition"
+          >
             <FaFacebook /> Facebook
           </button>
         </div>
@@ -83,7 +122,7 @@ export default function LoginForm() {
         {/* Đăng ký */}
         <p className="text-center text-sm text-gray-700">
           Chưa có tài khoản?{" "}
-          <Link href="/register" passHref>
+          <Link href="/register">
             <span className="font-semibold text-[#8B4513] hover:underline cursor-pointer">
               Đăng ký ngay
             </span>
