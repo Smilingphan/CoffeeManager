@@ -17,7 +17,7 @@ export default function LoginForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username: identifier, password }),
+        body: JSON.stringify({ identifier, password }),
       });
 
       const data = await res.json();
@@ -80,7 +80,7 @@ export default function LoginForm() {
 
         {/* Quên mật khẩu */}
         <div className="text-right">
-          <Link href="/forgot-password">
+          <Link href="/changepass">
             <span className="text-sm text-[#8B4513] hover:underline cursor-pointer">
               Quên mật khẩu?
             </span>
@@ -102,27 +102,10 @@ export default function LoginForm() {
           <div className="flex-1 h-px bg-gray-300"></div>
         </div>
 
-        {/* Nút Google + Facebook */}
-        <div className="flex gap-4">
-          <button
-            type="button"
-            className="flex-1 flex items-center justify-center gap-2 border border-[#A0522D] text-[#A0522D] font-medium rounded-xl py-2 hover:bg-[#A0522D] hover:text-white transition"
-          >
-            <FaGoogle /> Google
-          </button>
-
-          <button
-            type="button"
-            className="flex-1 flex items-center justify-center gap-2 border border-[#1877F2] text-[#1877F2] font-medium rounded-xl py-2 hover:bg-[#1877F2] hover:text-white transition"
-          >
-            <FaFacebook /> Facebook
-          </button>
-        </div>
-
         {/* Đăng ký */}
         <p className="text-center text-sm text-gray-700">
           Chưa có tài khoản?{" "}
-          <Link href="/register">
+          <Link href="/customer/register">
             <span className="font-semibold text-[#8B4513] hover:underline cursor-pointer">
               Đăng ký ngay
             </span>

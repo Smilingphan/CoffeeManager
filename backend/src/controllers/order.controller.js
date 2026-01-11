@@ -33,18 +33,43 @@ const orderController = {
   },
 
   // Lấy tất cả order (admin/manager)
-  getAllOrders: async (req, res, next) => {
-    try {
-      const page = Number(req.query.page) || 1;
-      const result = await orderService.getAllOrders({ page });
-      return res.status(200).json({
-        success: true,
-        orders: result.orders,
-        totalPage: result.totalPage,
-      });
-    } catch (error) {
-      next(error);
-    }
+  getAllOrders: async ({ page = 1, pageSize = 10 }) => {
+    const skip = (page - 1) * pageSize;
+
+    const [orders, total] = await Promise.all([
+      prisma.order.findMany({
+        skip,
+        take: pageSize,
+        orderBy: { createdAt: "desc" },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullname: true,
+              email: true,
+            },
+          },
+          orderItems: {
+            include: {
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  price: true,
+                  imageUrl: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      prisma.order.count(),
+    ]);
+
+    return {
+      orders,
+      totalPage: Math.ceil(total / pageSize),
+    };
   },
 
   // Cập nhật trạng thái order
@@ -56,6 +81,17 @@ const orderController = {
       return res.status(200).json({
         success: true,
         order,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+  getDailyRevenue: async (req, res, next) => {
+    try {
+      const data = await orderService.getDailyRevenue();
+      return res.status(200).json({
+        success: true,
+        data,
       });
     } catch (error) {
       next(error);

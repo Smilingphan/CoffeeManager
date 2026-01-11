@@ -1,5 +1,4 @@
-const prisma = require("../config/prisma.config");
-const moment = require("moment");
+import prisma from "../config/prisma.config.js"; // ../ lên 1 cấp tới config
 const LIMIT = 10;
 
 const productService = {
@@ -31,6 +30,7 @@ const productService = {
   createProduct: async ({
     name,
     imageUrl,
+    type,
     description,
     price,
     categoryIds = [],
@@ -39,6 +39,7 @@ const productService = {
       data: {
         name,
         imageUrl,
+        type,
         description,
         price,
         categories: {
@@ -58,6 +59,7 @@ const productService = {
       data: {
         name,
         imageUrl,
+        type,
         description,
         price,
         categories: categoryIds
@@ -77,4 +79,4 @@ const productService = {
   },
 };
 
-module.exports = productService;
+export default productService;

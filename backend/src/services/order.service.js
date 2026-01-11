@@ -50,6 +50,36 @@ const orderService = {
     const totalPage = Math.ceil(totalCount / LIMIT);
     return { orders, totalPage };
   },
+  getAllOrders: async ({ page = 1 }) => {
+    const [orders, totalCount] = await prisma.$transaction([
+      prisma.order.findMany({
+        take: LIMIT,
+        skip: (page - 1) * LIMIT,
+        orderBy: { createdAt: "desc" },
+        include: {
+          user: {
+            select: { fullname: true }, // ✅ lấy fullname để hiển thị
+          },
+        },
+      }),
+      prisma.order.count(),
+    ]);
+
+    const totalPage = Math.ceil(totalCount / LIMIT);
+    return { orders, totalPage };
+  },
+  getDailyRevenue: async () => {
+    const result = await prisma.order.groupBy({
+      by: ["createdAt"],
+      _sum: { total: true },
+      orderBy: { createdAt: "asc" },
+    });
+
+    return result.map((item) => ({
+      date: item.createdAt.toISOString().split("T")[0], // yyyy-mm-dd
+      revenue: item._sum.total || 0,
+    }));
+  },
 };
 
 module.exports = orderService;

@@ -6,7 +6,7 @@ const LIMIT = 10;
 
 const userSelect = {
   id: true,
-  fullname: true, // sửa lại cho đúng schema
+  fullname: true,
   username: true,
   email: true,
   role: true,

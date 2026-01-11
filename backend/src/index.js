@@ -5,7 +5,9 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 const app = express();
 const PORT = 5000;
-
+const cors = require("cors");
+const productRoute = require("./src/routes/product.routes.js");
+const { json, urlencoded } = require("express");
 // Middleware parse body
 app.use(express.json()); // JSON
 app.use(express.urlencoded({ extended: true })); // form-urlencoded

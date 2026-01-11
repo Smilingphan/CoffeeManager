@@ -143,7 +143,30 @@ exports.Prisma.UserScalarFieldEnum = {
   fullname: 'fullname',
   username: 'username',
   password: 'password',
+  isactive: 'isactive',
   role: 'role',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShiftScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  date: 'date',
+  vao: 'vao',
+  ra: 'ra',
+  total: 'total',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AssignmentScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  task: 'task',
+  startDate: 'startDate',
+  endDate: 'endDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -160,6 +183,7 @@ exports.Prisma.ForgotPasswordScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   token: 'token',
+  expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -168,6 +192,7 @@ exports.Prisma.CustomerScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  imageUrl: 'imageUrl',
   email: 'email',
   phone: 'phone',
   address: 'address',
@@ -179,6 +204,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
   imageUrl: 'imageUrl',
+  type: 'type',
   description: 'description',
   price: 'price',
   createdAt: 'createdAt',
@@ -222,6 +248,32 @@ exports.Prisma.ProductCategoryScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.BookingScalarFieldEnum = {
+  id: 'id',
+  fullname: 'fullname',
+  phone: 'phone',
+  seats: 'seats',
+  date: 'date',
+  time: 'time',
+  note: 'note',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PromoCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  description: 'description',
+  discount: 'discount',
+  type: 'type',
+  maxUsage: 'maxUsage',
+  usedCount: 'usedCount',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -245,7 +297,12 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   fullname: 'fullname',
   username: 'username',
   password: 'password',
-  role: 'role'
+  role: 'role',
+  position: 'position'
+};
+
+exports.Prisma.AssignmentOrderByRelevanceFieldEnum = {
+  task: 'task'
 };
 
 exports.Prisma.SignatureOrderByRelevanceFieldEnum = {
@@ -258,6 +315,7 @@ exports.Prisma.ForgotPasswordOrderByRelevanceFieldEnum = {
 
 exports.Prisma.CustomerOrderByRelevanceFieldEnum = {
   name: 'name',
+  imageUrl: 'imageUrl',
   email: 'email',
   phone: 'phone',
   address: 'address'
@@ -266,11 +324,26 @@ exports.Prisma.CustomerOrderByRelevanceFieldEnum = {
 exports.Prisma.ProductOrderByRelevanceFieldEnum = {
   name: 'name',
   imageUrl: 'imageUrl',
+  type: 'type',
   description: 'description'
 };
 
 exports.Prisma.CategoryOrderByRelevanceFieldEnum = {
   name: 'name'
+};
+
+exports.Prisma.BookingOrderByRelevanceFieldEnum = {
+  fullname: 'fullname',
+  phone: 'phone',
+  time: 'time',
+  note: 'note',
+  status: 'status'
+};
+
+exports.Prisma.PromoCodeOrderByRelevanceFieldEnum = {
+  code: 'code',
+  description: 'description',
+  type: 'type'
 };
 exports.OrderStatus = exports.$Enums.OrderStatus = {
   PENDING: 'PENDING',
@@ -298,6 +371,8 @@ exports.Prisma.ModelName = {
   Notification: 'Notification',
   Session: 'Session',
   User: 'User',
+  Shift: 'Shift',
+  Assignment: 'Assignment',
   Signature: 'Signature',
   ForgotPassword: 'ForgotPassword',
   Customer: 'Customer',
@@ -305,7 +380,9 @@ exports.Prisma.ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   Category: 'Category',
-  ProductCategory: 'ProductCategory'
+  ProductCategory: 'ProductCategory',
+  Booking: 'Booking',
+  PromoCode: 'PromoCode'
 };
 
 /**

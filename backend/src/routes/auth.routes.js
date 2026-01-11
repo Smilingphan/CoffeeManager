@@ -8,5 +8,5 @@ router.post("/login", authController.login);
 router.post("/register", authController.register);
 router.get("/me", authMiddleware.verifyToken, authController.currentUser);
 router.post("/logout", authMiddleware.verifyToken, authController.logout);
-
+router.get("/totals", authController.getTotals);
 export default router;

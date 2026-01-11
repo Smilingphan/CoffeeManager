@@ -4,12 +4,26 @@ const userService = require("../services/user.service");
 const authController = {
   register: async (req, res, next) => {
     try {
-      const { fullName, username, email, password, phone, address, role } =
-        req.body;
+      const {
+        fullname,
+        username,
+        email,
+        password,
+        phone,
+        address,
+        role,
+        position,
+      } = req.body;
 
-      if (!username && !email)
+      if (!username && !email) {
         throw new Error("Cần ít nhất username hoặc email để đăng ký");
-      if (!password) throw new Error("Password không được để trống");
+      }
+      if (!password) {
+        throw new Error("Password không được để trống");
+      }
+      if (!fullname) {
+        throw new Error("Thiếu fullname");
+      }
 
       // Kiểm tra tồn tại username/email
       const [usernameExist, emailExist] = await Promise.all([
@@ -20,11 +34,14 @@ const authController = {
       if (emailExist) throw new Error("Email đã được sử dụng");
 
       const user = await userService.createNewUser({
-        fullName,
+        fullname: fullname,
         username,
         email,
-        password,
+        password: authService.hashPassword(password),
         role,
+        phone,
+        address,
+        position,
       });
 
       return res.status(201).json({
@@ -86,6 +103,33 @@ const authController = {
       next(error);
     }
   },
-};
 
+  getTotals: async (req, res, next) => {
+    try {
+      // Đếm theo role trong bảng User
+      const totalAdmins = await prisma.user.count({
+        where: { role: "ADMIN" },
+      });
+
+      const totalManagers = await prisma.user.count({
+        where: { role: "MANAGER" },
+      });
+
+      // Customer là bảng riêng
+      const totalCustomers = await prisma.customer.count();
+
+      return res.status(200).json({
+        data: {
+          totalAdmins,
+          totalManagers,
+          totalCustomers,
+        },
+        message: "Lấy thống kê thành công",
+      });
+    } catch (error) {
+      console.error("❌ Lỗi khi lấy thống kê:", error);
+      next(error);
+    }
+  },
+};
 module.exports = authController;

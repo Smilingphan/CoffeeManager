@@ -54,32 +54,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Nội dung chính */}
-      <main className="flex-1 p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <main className="flex-1 p-10 flex flex-wrap justify-center gap-12">
         {[
           {
             icon: "📋",
             title: "Quản lý Order",
-            desc: "Theo dõi đơn hàng theo thời gian thực, giảm nhầm lẫn và tăng hiệu suất.",
+            desc: "Theo dõi đơn hàng theo thời gian thực.",
           },
           {
             icon: "👨‍🍳",
             title: "Quản lý Nhân viên",
-            desc: "Phân ca, chấm công và quản lý hiệu suất làm việc của nhân viên.",
+            desc: "Phân ca, chấm công và hiệu suất.",
           },
           {
             icon: "📊",
             title: "Thống kê Doanh thu",
-            desc: "Xem báo cáo chi tiết theo ngày, tuần, tháng giúp tối ưu kinh doanh.",
+            desc: "Báo cáo chi tiết theo thời gian.",
           },
         ].map((item, idx) => (
           <div
             key={idx}
-            className="p-6 bg-white shadow-lg rounded-xl hover:shadow-2xl hover:scale-105 transition-transform"
+            className="
+        w-72
+        aspect-square
+        rounded-full
+        bg-white/80
+        backdrop-blur-lg
+        shadow-[0_15px_40px_rgba(0,0,0,0.15)]
+        flex
+        flex-col
+        items-center
+        justify-center
+        text-center
+        p-8
+        hover:-translate-y-3
+        hover:shadow-[0_25px_60px_rgba(0,0,0,0.2)]
+        transition-all
+        duration-300
+      "
           >
-            <div className="text-3xl mb-3">{item.icon}</div>
-            <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
-            <p className="text-[#5D4037]">{item.desc}</p>
+            <div className="text-4xl mb-4">{item.icon}</div>
+
+            <h3 className="text-lg font-semibold mb-2 text-[#3E2723]">
+              {item.title}
+            </h3>
+
+            <p className="text-sm text-[#5D4037] leading-relaxed">
+              {item.desc}
+            </p>
           </div>
         ))}
       </main>

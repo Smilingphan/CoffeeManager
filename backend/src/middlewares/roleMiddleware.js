@@ -1,13 +1,19 @@
-function roleMiddleware(allowedRoles) {
+import { Role } from "../generated/prisma/index.js";
+
+function permitRoles(roles = []) {
   return (req, res, next) => {
-    const userRole = req.user?.role;
-    if (!userRole || !allowedRoles.includes(userRole)) {
-      return res
-        .status(403)
-        .json({ error: "Người dùng không có quyền thực hiện" });
+    try {
+      const user = req.user;
+      if (!user || !roles.includes(user.role)) {
+        return res.status(403).json({ message: "Bạn không có quyền truy cập" });
+      }
+      next();
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Lỗi xác thực quyền", error: error.message });
     }
-    next();
   };
 }
 
-module.exports = roleMiddleware;
+export default permitRoles;

@@ -1,4 +1,4 @@
-const productService = require("../services/product.service");
+import productService from "../services/product.service.js";
 
 const productController = {
   // GET /products?page=1
@@ -8,7 +8,22 @@ const productController = {
       const { products, totalPage } = await productService.getProducts({
         page,
       });
-      res.status(200).json({ success: true, products, totalPage });
+
+      // 🔧 Thêm đoạn này để xử lý URL ảnh
+      const productsWithFullUrl = products.map((p) => ({
+        ...p,
+        imageUrl: p.imageUrl
+          ? p.imageUrl.startsWith("http")
+            ? p.imageUrl
+            : `http://localhost:5000${p.imageUrl}`
+          : null,
+      }));
+
+      res.status(200).json({
+        success: true,
+        products: productsWithFullUrl,
+        totalPage,
+      });
     } catch (error) {
       next(error);
     }
@@ -18,10 +33,11 @@ const productController = {
   getProductById: async (req, res, next) => {
     try {
       const product = await productService.getProductById(req.params.id);
-      if (!product)
+      if (!product) {
         return res
           .status(404)
           .json({ success: false, message: "Sản phẩm không tồn tại" });
+      }
       res.status(200).json({ success: true, product });
     } catch (error) {
       next(error);
@@ -31,17 +47,27 @@ const productController = {
   // POST /products
   createProduct: async (req, res, next) => {
     try {
-      const { name, imageUrl, description, price, categoryIds } = req.body;
+      const { name, description, price, categoryIds } = req.body;
+
+      // Nếu categoryIds là string JSON, parse thành mảng
+      const categories = categoryIds ? JSON.parse(categoryIds) : [];
+
+      const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+
       const product = await productService.createProduct({
         name,
         imageUrl,
+        type: req.body.type,
         description,
-        price,
-        categoryIds,
+        price: Number(price),
+        categoryIds: categories,
       });
-      res
-        .status(201)
-        .json({ success: true, message: "Thêm sản phẩm thành công", product });
+
+      res.status(201).json({
+        success: true,
+        message: "Thêm sản phẩm thành công",
+        product,
+      });
     } catch (error) {
       next(error);
     }
@@ -54,11 +80,16 @@ const productController = {
       const product = await productService.updateProduct(req.params.id, {
         name,
         imageUrl,
+        type: req.body.type,
         description,
         price,
         categoryIds,
       });
-      res.status(200).json({ success: true, message: "Cập nhật sản phẩm thành công", product });
+      res.status(200).json({
+        success: true,
+        message: "Cập nhật sản phẩm thành công",
+        product,
+      });
     } catch (error) {
       next(error);
     }
@@ -68,13 +99,14 @@ const productController = {
   deleteProduct: async (req, res, next) => {
     try {
       await productService.deleteProduct(req.params.id);
-      res
-        .status(200)
-        .json({ success: true, message: "Xóa sản phẩm thành công" });
+      res.status(200).json({
+        success: true,
+        message: "Xóa sản phẩm thành công",
+      });
     } catch (error) {
       next(error);
     }
   },
 };
 
-module.exports = productController;
+export default productController;
